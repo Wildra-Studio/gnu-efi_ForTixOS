@@ -58,20 +58,20 @@ is_absolute = $(subst $(call stripped,$(1)),$(empty),$(call unstripped,$(1)))
 
 override INSTALLROOT:=$(if $(call is_absolute,$(INSTALLROOT)),,$(TOPDIR)/)$(INSTALLROOT)
 
-PREFIX       := /usr/local
-EXEC_PREFIX  := $(PREFIX)
+PREFIX       ?= /usr/local
+EXEC_PREFIX  ?= $(PREFIX)
 LIBDIR 	 := $(EXEC_PREFIX)/lib
 INCLUDEDIR   := $(PREFIX)/include
-INSTALL	 := install
+INSTALL	 ?= install
 
-# ARM-host x86-64 EFI cross-build tools
-HOSTCC       := clang
-CC           := clang -target x86_64-pc-windows-msvc
-AS           := /data/data/com.termux/files/usr/bin/gcc-toolchain/x86_64-unknown-linux-android-as
-LD           := /data/data/com.termux/files/usr/bin/gcc-toolchain/x86_64-unknown-linux-android-ld -m elf_x86_64
-AR           := /data/data/com.termux/files/usr/bin/gcc-toolchain/x86_64-unknown-linux-android-ar
-RANLIB       := /data/data/com.termux/files/usr/bin/gcc-toolchain/x86_64-unknown-linux-android-ranlib
-OBJCOPY      := /data/data/com.termux/files/usr/bin/gcc-toolchain/x86_64-unknown-linux-android-objcopy
+# Host toolchain (override with CC=... / CROSS_COMPILE=... as needed)
+HOSTCC       ?= cc
+CC           ?= gcc
+AS           ?= as
+LD           ?= ld
+AR           ?= ar
+RANLIB       ?= ranlib
+OBJCOPY      ?= objcopy
 
 
 # Host/target identification
@@ -110,8 +110,6 @@ OBJDIR       := $(TOPDIR)/$(ARCH)
 
 # Arch-specific compilation flags
 CPPFLAGS += -DCONFIG_$(ARCH)
-
-CFLAGS += -Wno-error=pragmas -U_MSC_EXTENSIONS -U_MSC_VER -D__ANDROID_MIN_SDK_VERSION__=24 -isystem /data/data/com.termux/files/usr/include -isystem /data/data/com.termux/files/usr/include/x86_64-linux-android
 
 ifeq ($(ARCH),ia64)
   CFLAGS += -mfixed-range=f32-f127
